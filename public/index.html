@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRM Part 1 — Question Bank</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <h1>FRM Part 1</h1>
+      <span class="subtitle">Question Bank</span>
+    </div>
+    <div class="header-right">
+      <div class="score-display" id="scoreDisplay">Score: 0 / 0</div>
+      <button class="btn btn-ghost" id="endSessionBtn">End Session</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="topic-nav">
+        <h3>Topics</h3>
+        <ul id="topicList">
+          <li class="topic-item active" data-topic="All">
+            <span class="topic-name">All Topics</span>
+            <span class="topic-count" id="count-All">0</span>
+          </li>
+          <li class="topic-item" data-topic="Foundations of Risk Management">
+            <span class="topic-name">Foundations</span>
+            <span class="topic-count" id="count-Foundations">0</span>
+          </li>
+          <li class="topic-item" data-topic="Quantitative Analysis">
+            <span class="topic-name">Quantitative</span>
+            <span class="topic-count" id="count-Quantitative">0</span>
+          </li>
+          <li class="topic-item" data-topic="Financial Markets and Products">
+            <span class="topic-name">Markets &amp; Products</span>
+            <span class="topic-count" id="count-Markets">0</span>
+          </li>
+          <li class="topic-item" data-topic="Valuation and Risk Models">
+            <span class="topic-name">Valuation</span>
+            <span class="topic-count" id="count-Valuation">0</span>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <div class="tabs">
+        <button class="tab active" data-view="quiz">Quiz Mode</button>
+        <button class="tab" data-view="bank">Question Bank</button>
+        <button class="tab" data-view="stats">Stats</button>
+        <button class="tab" data-view="history">History</button>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- QUIZ VIEW                                           -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div id="view-quiz" class="view active">
+
+        <!-- PHASE 1: Setup -->
+        <div id="quizSetup" class="quiz-setup">
+          <h2 class="setup-title">What do you want to practice?</h2>
+
+          <div class="setup-topics" id="setupTopics">
+            <button class="setup-topic-btn active" data-topic="All">All Topics</button>
+            <button class="setup-topic-btn" data-topic="Foundations of Risk Management">Foundations</button>
+            <button class="setup-topic-btn" data-topic="Quantitative Analysis">Quantitative</button>
+            <button class="setup-topic-btn" data-topic="Financial Markets and Products">Markets &amp; Products</button>
+            <button class="setup-topic-btn" data-topic="Valuation and Risk Models">Valuation</button>
+          </div>
+
+          <!-- Start from bank -->
+          <div class="setup-section">
+            <div class="setup-bank-info" id="setupBankInfo">Loading...</div>
+            <div class="setup-generate-row">
+              <select id="quizLengthSelect" class="select-input">
+                <option value="10">10 questions</option>
+                <option value="20" selected>20 questions</option>
+                <option value="30">30 questions</option>
+                <option value="all">All in bank</option>
+              </select>
+              <button class="btn btn-primary flex-1" id="startFromBankBtn">Start Quiz</button>
+            </div>
+          </div>
+
+          <div class="setup-divider">or generate new questions first</div>
+
+          <!-- Generate & start -->
+          <div class="setup-section">
+            <div class="setup-generate-row">
+              <select id="setupGenerateCount" class="select-input">
+                <option value="5">5 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="15">15 questions</option>
+                <option value="20">20 questions</option>
+                <option value="25">25 questions</option>
+                <option value="30">30 questions</option>
+              </select>
+              <button class="btn btn-secondary flex-1" id="generateStartBtn">Generate &amp; Start</button>
+            </div>
+            <p class="setup-hint">Generates new questions via Claude, then starts quiz with them</p>
+          </div>
+        </div>
+
+        <!-- PHASE 2: Active quiz -->
+        <div id="quizActive" class="hidden">
+          <div class="quiz-card">
+            <div class="quiz-meta">
+              <span class="badge" id="quizTopic"></span>
+              <span class="badge badge-dim" id="quizSubtopic"></span>
+              <span class="badge badge-difficulty" id="quizDifficulty"></span>
+            </div>
+            <div class="question-number-row">
+              <p class="question-number" id="questionNumber"></p>
+              <p class="question-history" id="questionHistory"></p>
+            </div>
+            <p class="question-text" id="quizQuestion"></p>
+            <div class="options" id="quizOptions"></div>
+            <div id="quizExplanation" class="explanation hidden"></div>
+            <div class="quiz-controls">
+              <button class="btn btn-ghost" id="changeTopicBtn">← Change Topic</button>
+              <button class="btn btn-ghost" id="skipBtn">Skip</button>
+              <button class="btn btn-primary hidden" id="nextBtn">Next</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 3: Results -->
+        <div id="quizResults" class="hidden">
+          <div class="results-card">
+            <p class="results-label">Quiz Complete</p>
+            <div class="results-score" id="resultsScore"></div>
+            <div class="results-pct" id="resultsPct"></div>
+            <p class="results-grade" id="resultsGrade"></p>
+            <div class="results-breakdown" id="resultsBreakdown"></div>
+            <div class="results-actions">
+              <button class="btn btn-primary" id="retryBtn">Try Again</button>
+              <button class="btn btn-ghost" id="newQuizBtn">← Change Topic</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- BANK VIEW                                           -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div id="view-bank" class="view hidden">
+        <div class="bank-toolbar">
+          <input type="text" id="bankSearch" class="search-input" placeholder="Search questions..." />
+        </div>
+        <div id="bankEmpty" class="empty-state hidden">
+          <p>No questions in bank yet. Go to Quiz Mode and generate some.</p>
+        </div>
+        <div id="bankTable" class="bank-table"></div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- STATS VIEW                                          -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div id="view-stats" class="view hidden">
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- HISTORY VIEW                                        -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div id="view-history" class="view hidden">
+        <div class="history-summary" id="historySummary"></div>
+        <div id="liveSessionCard"></div>
+        <h3 class="history-section-title" id="pastSessionsTitle"></h3>
+        <div id="sessionsList" class="sessions-list"></div>
+        <h3 class="history-section-title" id="weakTitle" style="margin-top:28px"></h3>
+        <div id="weakList" class="bank-table"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-spinner"></div>
+    <p id="loadingText">Working...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
