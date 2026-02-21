@@ -4,10 +4,86 @@
 
 const API = '';
 
+// --- FRM Curriculum Chapters ---
+const FRM_CHAPTERS = {
+  'Foundations of Risk Management': [
+    'Ch 1: The Building Blocks of Risk Management',
+    'Ch 2: How Do Firms Manage Financial Risk?',
+    'Ch 3: The Governance of Risk Management',
+    'Ch 4: Credit Risk Transfer Mechanisms',
+    'Ch 5: Modern Portfolio Theory and the Capital Asset Pricing Model',
+    'Ch 6: The Arbitrage Pricing Theory and Multifactor Models of Risk and Return',
+    'Ch 7: Principles for Effective Data Aggregation and Risk Reporting',
+    'Ch 8: Enterprise Risk Management and Future Trends',
+    'Ch 9: Learning from Financial Disasters',
+    'Ch 10: Anatomy of the Great Financial Crisis of 2007-2009',
+    'Ch 11: GARP Code of Conduct',
+  ],
+  'Quantitative Analysis': [
+    'Ch 1: Fundamentals of Probability',
+    'Ch 2: Random Variables',
+    'Ch 3: Common Univariate Random Variables',
+    'Ch 4: Multivariate Random Variables',
+    'Ch 5: Sample Moments',
+    'Ch 6: Hypothesis Testing',
+    'Ch 7: Linear Regression',
+    'Ch 8: Regression with Multiple Explanatory Variables',
+    'Ch 9: Regression Diagnostics',
+    'Ch 10: Stationary Time Series',
+    'Ch 11: Non-Stationary Time Series',
+    'Ch 12: Measuring Returns, Volatility, and Correlation',
+    'Ch 13: Simulation and Bootstrapping',
+    'Ch 14: Machine-Learning Methods',
+    'Ch 15: Machine Learning and Prediction',
+  ],
+  'Financial Markets and Products': [
+    'Ch 1: Banks',
+    'Ch 2: Insurance Companies and Pension Plans',
+    'Ch 3: Fund Management',
+    'Ch 4: Introduction to Derivatives',
+    'Ch 5: Exchanges and OTC Markets',
+    'Ch 6: Central Clearing',
+    'Ch 7: Futures Markets',
+    'Ch 8: Using Futures for Hedging',
+    'Ch 9: Foreign Exchange Markets',
+    'Ch 10: Pricing Financial Forwards and Futures',
+    'Ch 11: Commodity Forwards and Futures',
+    'Ch 12: Options Markets',
+    'Ch 13: Properties of Options',
+    'Ch 14: Trading Strategies',
+    'Ch 15: Exotic Options',
+    'Ch 16: Properties of Interest Rates',
+    'Ch 17: Corporate Bonds',
+    'Ch 18: Mortgages and Mortgage-Backed Securities',
+    'Ch 19: Interest Rate Futures',
+    'Ch 20: Swaps',
+  ],
+  'Valuation and Risk Models': [
+    'Ch 1: Measures of Financial Risk',
+    'Ch 2: Calculating and Applying VaR',
+    'Ch 3: Measuring and Monitoring Volatility',
+    'Ch 4: External and Internal Credit Ratings',
+    'Ch 5: Country Risk: Determinants, Measures, and Implications',
+    'Ch 6: Measuring Credit Risk',
+    'Ch 7: Operational Risk',
+    'Ch 8: Stress Testing',
+    'Ch 9: Pricing Conventions, Discounting, and Arbitrage',
+    'Ch 10: Interest Rates',
+    'Ch 11: Bond Yields and Return Calculations',
+    'Ch 12: Applying Duration, Convexity, and DV01',
+    'Ch 13: Modeling Non-Parallel Term Structure Shifts and Hedging',
+    'Ch 14: Binomial Trees',
+    'Ch 15: The Black-Scholes-Merton Model',
+    'Ch 16: Option Sensitivity Measures: The "Greeks"',
+  ],
+};
+
 // --- State ---
 let state = {
   allQuestions: [],
   currentTopic: 'All',
+  bankFilter: 'all',   // 'all' | 'wrong' | 'right'
+  bankChapter: '',     // '' = all chapters, or specific chapter string
   progress: {},
   // Quiz runtime
   quizQueue: [],
@@ -40,6 +116,10 @@ const setupTopicBtns     = document.querySelectorAll('.setup-topic-btn');
 const startFromBankBtn   = $('startFromBankBtn');
 const generateStartBtn   = $('generateStartBtn');
 const setupGenerateCount = $('setupGenerateCount');
+const setupChapterSelect = $('setupChapterSelect');
+const setupChapterRow    = $('setupChapterRow');
+const bankChapterSelect  = $('bankChapterSelect');
+const bankChapterRow     = $('bankChapterRow');
 const quizLengthSelect   = $('quizLengthSelect');
 const setupBankInfo      = $('setupBankInfo');
 const changeTopicBtn     = $('changeTopicBtn');
@@ -47,6 +127,7 @@ const skipBtn            = $('skipBtn');
 const nextBtn            = $('nextBtn');
 const retryBtn           = $('retryBtn');
 const newQuizBtn         = $('newQuizBtn');
+const filterBtns         = document.querySelectorAll('.filter-btn');
 
 // ============================================================
 // INIT
@@ -99,8 +180,10 @@ topicItems.forEach((item) => {
     topicItems.forEach((i) => i.classList.remove('active'));
     item.classList.add('active');
     state.currentTopic = item.dataset.topic;
+    state.bankChapter = '';
     session.topic = state.currentTopic;
     syncSetupTopicBtn(state.currentTopic);
+    updateChapterSelect(state.currentTopic);
     updateSetupBankInfo();
     if (state.currentView === 'bank') renderBank();
   });
@@ -114,8 +197,10 @@ setupTopicBtns.forEach((btn) => {
     setupTopicBtns.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     state.currentTopic = btn.dataset.topic;
+    state.bankChapter = '';
     session.topic = state.currentTopic;
     syncSidebarTopic(state.currentTopic);
+    updateChapterSelect(state.currentTopic);
     updateSetupBankInfo();
   });
 });
@@ -127,21 +212,91 @@ function syncSidebarTopic(topic) {
   topicItems.forEach((item) => item.classList.toggle('active', item.dataset.topic === topic));
 }
 
+// Populate chapter dropdowns based on selected topic
+function updateChapterSelect(topic) {
+  const chapters = FRM_CHAPTERS[topic] || [];
+
+  // Generate chapter select (for AI generation)
+  if (chapters.length === 0) {
+    setupChapterRow.classList.add('hidden');
+    setupChapterSelect.value = '';
+  } else {
+    setupChapterRow.classList.remove('hidden');
+    setupChapterSelect.innerHTML = '<option value="">All chapters (random mix)</option>';
+    chapters.forEach((ch) => {
+      const opt = document.createElement('option');
+      opt.value = ch;
+      opt.textContent = ch;
+      setupChapterSelect.appendChild(opt);
+    });
+  }
+
+  // Bank chapter filter select
+  if (chapters.length === 0) {
+    bankChapterRow.classList.add('hidden');
+    bankChapterSelect.value = '';
+    state.bankChapter = '';
+  } else {
+    bankChapterRow.classList.remove('hidden');
+    bankChapterSelect.innerHTML = '<option value="">All chapters</option>';
+    chapters.forEach((ch) => {
+      const opt = document.createElement('option');
+      opt.value = ch;
+      opt.textContent = ch;
+      bankChapterSelect.appendChild(opt);
+    });
+  }
+}
+
+// Return bank questions filtered by topic, chapter, AND the active filter (all/wrong/right)
+function getFilteredBankQuestions() {
+  let qs = questionsForTopic(state.currentTopic);
+  if (state.bankChapter) {
+    qs = qs.filter((q) => (q.subtopic || '') === state.bankChapter);
+  }
+  if (state.bankFilter === 'wrong') {
+    qs = qs.filter((q) => state.progress[q.id]?.lastCorrect === false);
+  } else if (state.bankFilter === 'right') {
+    qs = qs.filter((q) => state.progress[q.id]?.lastCorrect === true);
+  }
+  return qs;
+}
+
 function updateSetupBankInfo() {
-  const qs = questionsForTopic(state.currentTopic);
+  const qs = getFilteredBankQuestions();
   const count = qs.length;
+  const filterLabel = state.bankFilter === 'wrong' ? ', got wrong' : state.bankFilter === 'right' ? ', got right' : '';
+  const chapterLabel = state.bankChapter ? ` · ${state.bankChapter}` : '';
   if (count === 0) {
-    setupBankInfo.textContent = 'No questions in bank for this topic yet — generate some below';
+    const hasAny = questionsForTopic(state.currentTopic).length > 0;
+    setupBankInfo.textContent = hasAny
+      ? 'No questions match this filter — try adjusting chapter or result filter'
+      : 'No questions in bank for this topic yet — generate some below';
     startFromBankBtn.disabled = true;
   } else {
-    setupBankInfo.textContent = `${count} question${count === 1 ? '' : 's'} available in bank`;
+    setupBankInfo.textContent = `${count} question${count === 1 ? '' : 's'} available${chapterLabel}${filterLabel}`;
     startFromBankBtn.disabled = false;
   }
 }
 
+bankChapterSelect.addEventListener('change', () => {
+  state.bankChapter = bankChapterSelect.value;
+  updateSetupBankInfo();
+});
+
+// Filter buttons
+filterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.bankFilter = btn.dataset.filter;
+    updateSetupBankInfo();
+  });
+});
+
 // Start from bank
 startFromBankBtn.addEventListener('click', () => {
-  const qs = questionsForTopic(state.currentTopic);
+  const qs = getFilteredBankQuestions();
   if (qs.length === 0) return;
   const lengthVal = quizLengthSelect.value;
   const length = lengthVal === 'all' ? qs.length : Math.min(parseInt(lengthVal), qs.length);
@@ -152,12 +307,14 @@ startFromBankBtn.addEventListener('click', () => {
 generateStartBtn.addEventListener('click', async () => {
   const topic = state.currentTopic === 'All' ? 'Foundations of Risk Management' : state.currentTopic;
   const count = parseInt(setupGenerateCount.value);
-  showLoading(`Generating ${count} questions on "${topic}" via Claude...`);
+  const chapter = setupChapterSelect.value || null;
+  const label = chapter ? `"${chapter}"` : `"${topic}"`;
+  showLoading(`Generating ${count} questions on ${label} via Claude...`);
   try {
     const res = await fetch(`${API}/api/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic, count }),
+      body: JSON.stringify({ topic, count, chapter }),
     });
     const data = await res.json();
     hideLoading();
@@ -252,6 +409,7 @@ function handleAnswer(chosen, q) {
   state.progress[q.id].attempts++;
   if (isCorrect) state.progress[q.id].correct++;
   state.progress[q.id].lastSeen = new Date().toISOString().split('T')[0];
+  state.progress[q.id].lastCorrect = isCorrect;
 
   // Track in session
   session.total++;
@@ -300,7 +458,11 @@ skipBtn.addEventListener('click', () => {
   showQuestion();
 });
 
-changeTopicBtn.addEventListener('click', () => showPhase('setup'));
+changeTopicBtn.addEventListener('click', () => {
+  if (!confirm('Abandon this quiz? Your answers so far will still be counted.')) return;
+  showPhase('setup');
+  updateSetupBankInfo();
+});
 
 // ============================================================
 // RESULTS SCREEN
@@ -402,7 +564,7 @@ tabs.forEach((tab) => {
       renderBank();
     }
     if (view === 'stats') {
-      await loadProgress();
+      await Promise.all([loadProgress(), loadAllQuestions()]);
       renderStats();
     }
     if (view === 'history') {
@@ -477,32 +639,145 @@ async function deleteQuestion(id) {
 // ============================================================
 // STATS VIEW
 // ============================================================
-async function renderStats() {
-  const data = await loadStats();
+function renderStats() {
   const grid = $('statsGrid');
   grid.innerHTML = '';
 
-  grid.appendChild(makeStatCard(data.total, 'Total Questions'));
-  Object.entries(data.byTopic).forEach(([topic, count]) => {
-    if (count > 0) grid.appendChild(makeStatCard(count, topic));
+  const entries = Object.entries(state.progress); // [[id, {attempts, correct}], ...]
+  const totalAttempts = entries.reduce((s, [, e]) => s + e.attempts, 0);
+  const totalCorrect  = entries.reduce((s, [, e]) => s + e.correct, 0);
+  const totalWrong    = totalAttempts - totalCorrect;
+  const overallPct    = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+  // ── Summary cards ──────────────────────────────────────────
+  const summaryRow = document.createElement('div');
+  summaryRow.className = 'stats-summary';
+  summaryRow.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-card-count">${totalAttempts}</div>
+      <div class="stat-card-label">Total Answered</div>
+    </div>
+    <div class="stat-card stat-card-good">
+      <div class="stat-card-count">${totalCorrect}</div>
+      <div class="stat-card-label">Correct</div>
+    </div>
+    <div class="stat-card stat-card-bad">
+      <div class="stat-card-count">${totalWrong}</div>
+      <div class="stat-card-label">Wrong</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-count">${totalAttempts > 0 ? overallPct + '%' : '—'}</div>
+      <div class="stat-card-label">Overall Accuracy</div>
+    </div>`;
+  grid.appendChild(summaryRow);
+
+  if (totalAttempts === 0 || state.allQuestions.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.cssText = 'color:var(--text-dim);margin-top:24px;font-size:13px';
+    empty.textContent = 'No questions answered yet. Complete a quiz to see detailed stats.';
+    grid.appendChild(empty);
+    return;
+  }
+
+  // Build question map
+  const qMap = {};
+  state.allQuestions.forEach((q) => (qMap[q.id] = q));
+
+  // Aggregate per-topic and per-subtopic
+  const topicStats    = {}; // topic   -> { attempts, correct }
+  const subtopicStats = {}; // key     -> { attempts, correct, topic, subtopic }
+
+  entries.forEach(([id, prog]) => {
+    const q = qMap[id];
+    if (!q) return;
+    const t  = q.topic    || 'Unknown';
+    const st = q.subtopic || 'General';
+
+    if (!topicStats[t]) topicStats[t] = { attempts: 0, correct: 0 };
+    topicStats[t].attempts += prog.attempts;
+    topicStats[t].correct  += prog.correct;
+
+    const key = `${t}::${st}`;
+    if (!subtopicStats[key]) subtopicStats[key] = { attempts: 0, correct: 0, topic: t, subtopic: st };
+    subtopicStats[key].attempts += prog.attempts;
+    subtopicStats[key].correct  += prog.correct;
   });
 
-  const entries = Object.values(state.progress);
-  if (entries.length > 0) {
-    const totalAttempts = entries.reduce((s, e) => s + e.attempts, 0);
-    const totalCorrect  = entries.reduce((s, e) => s + e.correct, 0);
-    grid.appendChild(makeStatCard(`${Math.round((totalCorrect / totalAttempts) * 100)}%`, 'All-Time Accuracy'));
-    grid.appendChild(makeStatCard(entries.length, 'Questions Attempted'));
-    const mastered = entries.filter((e) => e.attempts >= 2 && e.correct / e.attempts >= 0.75).length;
-    grid.appendChild(makeStatCard(mastered, 'Mastered (≥75%)'));
-  }
-}
+  // ── Topic breakdown cards ─────────────────────────────────
+  const topicOrder = [
+    'Foundations of Risk Management',
+    'Quantitative Analysis',
+    'Financial Markets and Products',
+    'Valuation and Risk Models',
+  ];
+  const topicShortName = {
+    'Foundations of Risk Management':  'Foundations',
+    'Quantitative Analysis':           'Quantitative',
+    'Financial Markets and Products':  'Markets & Products',
+    'Valuation and Risk Models':       'Valuation',
+  };
 
-function makeStatCard(count, label) {
-  const card = document.createElement('div');
-  card.className = 'stat-card';
-  card.innerHTML = `<div class="stat-card-count">${count}</div><div class="stat-card-label">${escapeHtml(String(label))}</div>`;
-  return card;
+  const topicsDiv = document.createElement('div');
+  topicsDiv.className = 'stats-topics';
+
+  topicOrder.forEach((topic) => {
+    const s = topicStats[topic];
+    if (!s) return;
+    const pct  = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0;
+    const card = document.createElement('div');
+    card.className = 'stat-topic-card';
+    card.innerHTML = `
+      <div class="stat-topic-header">
+        <span class="stat-topic-name">${topicShortName[topic] || topic}</span>
+        <span class="stat-topic-pct ${pct >= 60 ? 'pct-good' : 'pct-bad'}">${pct}%</span>
+      </div>
+      <div class="stat-topic-bar">
+        <div class="stat-topic-fill ${pct >= 60 ? 'fill-good' : 'fill-bad'}" style="width:${pct}%"></div>
+      </div>
+      <div class="stat-topic-detail">${s.correct} correct / ${s.attempts} answered</div>`;
+    topicsDiv.appendChild(card);
+  });
+
+  if (topicsDiv.children.length > 0) grid.appendChild(topicsDiv);
+
+  // ── Module tables (subtopics with ≥ 2 attempts) ───────────
+  const moduleEntries = Object.values(subtopicStats).filter((s) => s.attempts >= 2);
+  if (moduleEntries.length === 0) return;
+
+  const byAccDesc = [...moduleEntries].sort((a, b) => (b.correct / b.attempts) - (a.correct / a.attempts));
+  const byAccAsc  = [...moduleEntries].sort((a, b) => (a.correct / a.attempts) - (b.correct / b.attempts));
+  const strongest = byAccDesc.slice(0, 5);
+  const weakest   = byAccAsc.slice(0, 5);
+
+  const modulesDiv = document.createElement('div');
+  modulesDiv.className = 'stats-modules';
+
+  const makeModuleTable = (title, items) => {
+    const section = document.createElement('div');
+    section.className = 'stats-module-section';
+    section.innerHTML = `<h3 class="stats-section-title">${title}</h3>`;
+    items.forEach((s, i) => {
+      const pct = Math.round((s.correct / s.attempts) * 100);
+      const row = document.createElement('div');
+      row.className = 'stats-module-row';
+      row.innerHTML = `
+        <span class="stats-module-rank">${i + 1}</span>
+        <div class="stats-module-info">
+          <div class="stats-module-name">${escapeHtml(s.subtopic)}</div>
+          <div class="stats-module-topic">${escapeHtml(s.topic)}</div>
+        </div>
+        <div class="stats-module-right">
+          <span class="stats-module-pct ${pct >= 60 ? 'pct-good' : 'pct-bad'}">${pct}%</span>
+          <span class="stats-module-detail">${s.correct}/${s.attempts}</span>
+        </div>`;
+      section.appendChild(row);
+    });
+    return section;
+  };
+
+  modulesDiv.appendChild(makeModuleTable('Strongest Modules', strongest));
+  modulesDiv.appendChild(makeModuleTable('Weakest Modules',   weakest));
+  grid.appendChild(modulesDiv);
 }
 
 // ============================================================

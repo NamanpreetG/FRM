@@ -1,112 +1,30 @@
 [
   {
-    "id": "76f59cc6-ef7e-41fc-9b65-8a8e88d32167",
-    "startedAt": "2026-02-21T15:13:52.070Z",
-    "topic": "Valuation and Risk Models",
-    "correct": 2,
-    "total": 5,
+    "id": "03aff872-d660-475e-a4a9-6cd807b6260e",
+    "startedAt": "2026-02-21T18:26:36.826Z",
+    "topic": "Foundations of Risk Management",
+    "correct": 1,
+    "total": 2,
     "answers": [
       {
-        "questionId": "207ffefd-d8e1-4135-8804-c302e5f46484",
-        "questionText": "A bond portfolio has a DV01 of USD 8,500. If the yield curve shifts up by 25 basis points in a parallel move, what is the approximate change in the portfolio value?",
-        "topic": "Valuation and Risk Models",
-        "subtopic": "Bond Valuation and DV01",
-        "chosen": "A",
-        "correctAnswer": "B",
-        "correct": false
-      },
-      {
-        "questionId": "b4672c5c-91eb-4c18-ac04-5820b9b70b4b",
-        "questionText": "A bond has a modified duration of 7.2 years and a convexity of 68.5. If the yield increases by 150 basis points, what is the approximate percentage change in the bond's price using both duration and convexity adjustments?",
-        "topic": "Valuation and Risk Models",
-        "subtopic": "Convexity and Duration Hedging",
-        "chosen": "C",
-        "correctAnswer": "A",
-        "correct": false
-      },
-      {
-        "questionId": "a1c15189-056b-41b3-a5fa-3edc2d10b71b",
-        "questionText": "Which of the following statements about Expected Shortfall (ES) compared to Value at Risk (VaR) is correct?",
-        "topic": "Valuation and Risk Models",
-        "subtopic": "Expected Shortfall (ES) and Coherent Risk Measures",
-        "chosen": "C",
-        "correctAnswer": "C",
-        "correct": true
-      },
-      {
-        "questionId": "e85ca17e-d17b-478a-bb3c-83ca450e073b",
-        "questionText": "A European call option is priced using the Black-Scholes-Merton model with the following parameters: S₀ = 50, K = 52, r = 4%, σ = 30%, T = 0.5 years. N(d₁) = 0.4801 and N(d₂) = 0.3974. What is the price of the European call option?",
-        "topic": "Valuation and Risk Models",
-        "subtopic": "Black-Scholes-Merton Option Pricing",
+        "questionId": "94262188-3e2c-4791-a351-01bf668a89b1",
+        "questionText": "Which of the following best describes the concept of risk as used in financial risk management?",
+        "topic": "Foundations of Risk Management",
+        "subtopic": "Ch 1: The Building Blocks of Risk Management",
         "chosen": "B",
         "correctAnswer": "B",
         "correct": true
       },
       {
-        "questionId": "ace96f26-07c4-4efe-8268-6bd9f8854de1",
-        "questionText": "A portfolio has a daily mean return of 0.05% and a daily standard deviation of 1.8%. Assuming returns are normally distributed, what is the 1-day 99% Value at Risk (VaR) for a portfolio valued at USD 10 million?",
-        "topic": "Valuation and Risk Models",
-        "subtopic": "Value at Risk (VaR) - Parametric Approach",
-        "chosen": "C",
-        "correctAnswer": "A",
-        "correct": false
-      }
-    ],
-    "savedAt": "2026-02-21T15:15:21.428Z"
-  },
-  {
-    "id": "2f02a4be-b4ab-4940-bc89-7e6ece8b13ca",
-    "startedAt": "2026-02-21T15:12:15.474Z",
-    "topic": "All",
-    "correct": 2,
-    "total": 5,
-    "answers": [
-      {
-        "questionId": "3e17bd11-4136-4ed8-a0c2-d2991593036f",
-        "questionText": "A portfolio manager holds a stock with a beta of 1.4. The risk-free rate is 3%, and the expected market return is 10%. According to the CAPM, the stock has generated an actual return of 14% over the past year. What is the stock's alpha?",
+        "questionId": "9d4f73ec-a3de-43aa-b0c7-c01ceb1ab93b",
+        "questionText": "Liquidity risk can be categorized into funding liquidity risk and market liquidity risk. Which of the following best describes funding liquidity risk?",
         "topic": "Foundations of Risk Management",
-        "subtopic": "The Capital Asset Pricing Model (CAPM)",
-        "chosen": "A",
-        "correctAnswer": "A",
-        "correct": true
-      },
-      {
-        "questionId": "f78b8b5d-5666-4a68-ac29-1be7f8525600",
-        "questionText": "In 1995, Barings Bank collapsed due to unauthorized trading activities by Nick Leeson. Which of the following best describes the primary risk management failure that allowed these losses to accumulate undetected?",
-        "topic": "Foundations of Risk Management",
-        "subtopic": "Risk Management Failures and Case Studies",
-        "chosen": "B",
-        "correctAnswer": "B",
-        "correct": true
-      },
-      {
-        "questionId": "e26d01b7-b721-4961-aaa4-caadceee2b84",
-        "questionText": "Which of the following statements best describes the relationship between a firm's risk appetite statement and its risk limits?",
-        "topic": "Foundations of Risk Management",
-        "subtopic": "Risk Appetite and Risk Culture",
-        "chosen": "D",
-        "correctAnswer": "B",
-        "correct": false
-      },
-      {
-        "questionId": "6937e794-63d6-4b22-ac81-2fdd26ce8439",
-        "questionText": "A firm is implementing an Enterprise Risk Management (ERM) framework. The Chief Risk Officer (CRO) proposes that all risk types — market, credit, operational, and liquidity — be assessed using a common risk measure and aggregated at the enterprise level. Which of the following is the most significant challenge associated with this approach?",
-        "topic": "Foundations of Risk Management",
-        "subtopic": "Enterprise Risk Management (ERM)",
+        "subtopic": "Ch 1: The Building Blocks of Risk Management",
         "chosen": "A",
         "correctAnswer": "B",
         "correct": false
-      },
-      {
-        "questionId": "b626cb25-89d3-4fea-9209-41406f94a82d",
-        "questionText": "An investor is constructing a portfolio of two assets. Asset X has an expected return of 8% with a standard deviation of 15%, and Asset Y has an expected return of 14% with a standard deviation of 25%. The correlation between the two assets is -0.2. What is the expected return and approximate standard deviation of a portfolio with 60% invested in Asset X and 40% in Asset Y?",
-        "topic": "Foundations of Risk Management",
-        "subtopic": "Modern Portfolio Theory and the Efficient Frontier",
-        "chosen": "D",
-        "correctAnswer": "A",
-        "correct": false
       }
     ],
-    "savedAt": "2026-02-21T15:13:52.035Z"
+    "savedAt": "2026-02-21T18:31:40.314Z"
   }
 ]

@@ -99,10 +99,17 @@ app.delete('/api/questions/:id', (req, res) => {
 });
 
 // Helper: call Claude to generate a batch of questions
-async function generateBatch(topic, batchCount, examplesText) {
+async function generateBatch(topic, batchCount, examplesText, chapter) {
+  const chapterLine = chapter
+    ? `Focus SPECIFICALLY on this chapter: "${chapter}". All questions must be directly related to the content of this chapter.`
+    : 'Vary the subtopics within the main topic.';
+  const subtopicValue = chapter ? chapter : 'specific subtopic name';
+
   const prompt = `You are an FRM Part 1 exam question writer for GARP (Global Association of Risk Professionals).
 
 Generate ${batchCount} new multiple choice questions on the topic: "${topic}".
+
+${chapterLine}
 
 ${examplesText}
 
@@ -110,13 +117,12 @@ Requirements:
 - Each question must have exactly 4 options (A, B, C, D)
 - Include a clear, educational explanation for the correct answer
 - Match FRM Part 1 difficulty (technical, calculation-based or conceptual)
-- Vary the subtopics within the main topic
 - Do NOT duplicate any example questions
 
 Return ONLY a valid JSON array with no markdown, no code fences, no commentary. Each object must have these exact fields:
 {
   "topic": "${topic}",
-  "subtopic": "specific subtopic name",
+  "subtopic": "${subtopicValue}",
   "question": "the full question text",
   "options": { "A": "...", "B": "...", "C": "...", "D": "..." },
   "correct": "A" or "B" or "C" or "D",
@@ -142,16 +148,23 @@ Return ONLY a valid JSON array with no markdown, no code fences, no commentary. 
 
 // POST /api/generate — generate N questions via Claude (chunked for large counts)
 app.post('/api/generate', async (req, res) => {
-  const { topic, count = 5 } = req.body;
+  const { topic, count = 5, chapter } = req.body;
   if (!topic) return res.status(400).json({ error: 'topic is required' });
 
   const questions = loadQuestions();
-  const topicQuestions = questions.filter((q) =>
-    q.topic.toLowerCase().includes(topic.toLowerCase())
-  );
-  const examples = randomSample(topicQuestions, 3);
+  // Use chapter-specific examples if a chapter is specified
+  const topicQuestions = questions.filter((q) => {
+    const topicMatch = q.topic.toLowerCase().includes(topic.toLowerCase());
+    if (!chapter) return topicMatch;
+    return topicMatch && (q.subtopic || '').toLowerCase().includes(chapter.toLowerCase());
+  });
+  const fallbackExamples = chapter
+    ? questions.filter((q) => q.topic.toLowerCase().includes(topic.toLowerCase()))
+    : [];
+  const examplePool = topicQuestions.length >= 2 ? topicQuestions : fallbackExamples;
+  const examples = randomSample(examplePool, 3);
   const examplesText = examples.length > 0
-    ? `Here are example questions from this topic to match in style and difficulty:\n${JSON.stringify(examples, null, 2)}`
+    ? `Here are example questions to match in style and difficulty:\n${JSON.stringify(examples, null, 2)}`
     : 'No existing examples available — use standard FRM Part 1 difficulty.';
 
   // Split into chunks of max 15 to stay within token limits
@@ -166,7 +179,7 @@ app.post('/api/generate', async (req, res) => {
   try {
     const allGenerated = [];
     for (const batchCount of chunks) {
-      const batch = await generateBatch(topic, batchCount, examplesText);
+      const batch = await generateBatch(topic, batchCount, examplesText, chapter);
       if (Array.isArray(batch)) allGenerated.push(...batch);
     }
 
@@ -208,6 +221,7 @@ app.post('/api/answer', (req, res) => {
   progress[questionId].attempts++;
   if (correct) progress[questionId].correct++;
   progress[questionId].lastSeen = new Date().toISOString().split('T')[0];
+  progress[questionId].lastCorrect = correct; // track most recent result for filtering
   saveProgress(progress);
   res.json({ success: true });
 });

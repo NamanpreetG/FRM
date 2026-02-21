@@ -347,9 +347,16 @@ header h1 { font-size: 18px; font-weight: 700; color: var(--accent); }
 
 /* === Stats === */
 .stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Summary row */
+.stats-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
 }
 .stat-card {
   background: var(--surface);
@@ -357,6 +364,8 @@ header h1 { font-size: 18px; font-weight: 700; color: var(--accent); }
   border-radius: 12px;
   padding: 20px;
 }
+.stat-card-good { border-color: rgba(62,207,142,0.4); }
+.stat-card-bad  { border-color: rgba(245,101,101,0.4); }
 .stat-card-count {
   font-size: 36px;
   font-weight: 700;
@@ -364,7 +373,99 @@ header h1 { font-size: 18px; font-weight: 700; color: var(--accent); }
   line-height: 1;
   margin-bottom: 6px;
 }
+.stat-card-good .stat-card-count { color: var(--green); }
+.stat-card-bad  .stat-card-count { color: var(--red); }
 .stat-card-label { font-size: 13px; color: var(--text-dim); }
+
+/* Topic breakdown */
+.stats-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stat-topic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.stat-topic-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.stat-topic-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.stat-topic-pct  { font-size: 14px; font-weight: 700; }
+.pct-good { color: var(--green); }
+.pct-bad  { color: var(--red); }
+
+.stat-topic-bar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.stat-topic-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.fill-good { background: var(--green); }
+.fill-bad  { background: var(--red); }
+.stat-topic-detail { font-size: 11px; color: var(--text-muted); }
+
+/* Module tables */
+.stats-modules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .stats-modules { grid-template-columns: 1fr; }
+}
+.stats-module-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.stats-section-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  margin: 0;
+}
+.stats-module-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.stats-module-row:last-child { border-bottom: none; }
+.stats-module-rank {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 16px;
+  text-align: center;
+}
+.stats-module-info { flex: 1; min-width: 0; }
+.stats-module-name {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stats-module-topic { font-size: 11px; color: var(--text-muted); }
+.stats-module-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.stats-module-pct   { font-size: 13px; font-weight: 700; }
+.stats-module-detail { font-size: 11px; color: var(--text-muted); }
 
 /* === Toast === */
 .toast {
@@ -476,6 +577,35 @@ header h1 { font-size: 18px; font-weight: 700; color: var(--accent); }
 .setup-generate-row .select-input { flex: 1; }
 .setup-generate-row .btn { white-space: nowrap; }
 .setup-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+/* Filter row (All / Wrong / Right) */
+.filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.filter-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--text); }
+.filter-btn.active { background: rgba(79,142,247,0.12); border-color: var(--accent); color: var(--accent); }
+.filter-btn[data-filter="wrong"].active  { background: rgba(245,101,101,0.12); border-color: var(--red); color: var(--red); }
+.filter-btn[data-filter="right"].active  { background: rgba(62,207,142,0.12); border-color: var(--green); color: var(--green); }
+
+/* Chapter select row */
+.setup-chapter-row { margin-bottom: 8px; }
+
+/* Abandon Quiz button */
+.btn-abandon { color: var(--red) !important; }
+.btn-abandon:hover:not(:disabled) { background: rgba(245,101,101,0.08) !important; }
 
 /* === Results Screen === */
 .results-card {

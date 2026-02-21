@@ -77,6 +77,16 @@
 
           <!-- Start from bank -->
           <div class="setup-section">
+            <div class="filter-row" id="filterRow">
+              <button class="filter-btn active" data-filter="all">All questions</button>
+              <button class="filter-btn" data-filter="wrong">Got wrong last time</button>
+              <button class="filter-btn" data-filter="right">Got right last time</button>
+            </div>
+            <div class="setup-chapter-row hidden" id="bankChapterRow">
+              <select id="bankChapterSelect" class="select-input">
+                <option value="">All chapters</option>
+              </select>
+            </div>
             <div class="setup-bank-info" id="setupBankInfo">Loading...</div>
             <div class="setup-generate-row">
               <select id="quizLengthSelect" class="select-input">
@@ -93,6 +103,11 @@
 
           <!-- Generate & start -->
           <div class="setup-section">
+            <div class="setup-chapter-row hidden" id="setupChapterRow">
+              <select id="setupChapterSelect" class="select-input">
+                <option value="">All chapters (random mix)</option>
+              </select>
+            </div>
             <div class="setup-generate-row">
               <select id="setupGenerateCount" class="select-input">
                 <option value="5">5 questions</option>
@@ -124,7 +139,7 @@
             <div class="options" id="quizOptions"></div>
             <div id="quizExplanation" class="explanation hidden"></div>
             <div class="quiz-controls">
-              <button class="btn btn-ghost" id="changeTopicBtn">← Change Topic</button>
+              <button class="btn btn-ghost btn-abandon" id="changeTopicBtn">Abandon Quiz</button>
               <button class="btn btn-ghost" id="skipBtn">Skip</button>
               <button class="btn btn-primary hidden" id="nextBtn">Next</button>
             </div>
@@ -151,7 +166,7 @@
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- BANK VIEW                                           -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="view-bank" class="view hidden">
+      <div id="view-bank" class="view">
         <div class="bank-toolbar">
           <input type="text" id="bankSearch" class="search-input" placeholder="Search questions..." />
         </div>
@@ -164,14 +179,14 @@
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- STATS VIEW                                          -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="view-stats" class="view hidden">
+      <div id="view-stats" class="view">
         <div class="stats-grid" id="statsGrid"></div>
       </div>
 
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- HISTORY VIEW                                        -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="view-history" class="view hidden">
+      <div id="view-history" class="view">
         <div class="history-summary" id="historySummary"></div>
         <div id="liveSessionCard"></div>
         <h3 class="history-section-title" id="pastSessionsTitle"></h3>

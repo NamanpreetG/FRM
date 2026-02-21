@@ -1,72 +1,14 @@
 {
-  "3e17bd11-4136-4ed8-a0c2-d2991593036f": {
-    "attempts": 1,
-    "correct": 1,
-    "lastSeen": "2026-02-21"
-  },
-  "f78b8b5d-5666-4a68-ac29-1be7f8525600": {
-    "attempts": 1,
-    "correct": 1,
-    "lastSeen": "2026-02-21"
-  },
-  "e26d01b7-b721-4961-aaa4-caadceee2b84": {
-    "attempts": 2,
-    "correct": 0,
-    "lastSeen": "2026-02-21"
-  },
-  "6937e794-63d6-4b22-ac81-2fdd26ce8439": {
-    "attempts": 2,
-    "correct": 0,
-    "lastSeen": "2026-02-21"
-  },
-  "b626cb25-89d3-4fea-9209-41406f94a82d": {
-    "attempts": 2,
-    "correct": 1,
-    "lastSeen": "2026-02-21"
-  },
-  "207ffefd-d8e1-4135-8804-c302e5f46484": {
-    "attempts": 2,
-    "correct": 1,
-    "lastSeen": "2026-02-21"
-  },
-  "b4672c5c-91eb-4c18-ac04-5820b9b70b4b": {
-    "attempts": 1,
-    "correct": 0,
-    "lastSeen": "2026-02-21"
-  },
-  "a1c15189-056b-41b3-a5fa-3edc2d10b71b": {
+  "94262188-3e2c-4791-a351-01bf668a89b1": {
     "attempts": 2,
     "correct": 2,
-    "lastSeen": "2026-02-21"
+    "lastSeen": "2026-02-21",
+    "lastCorrect": true
   },
-  "e85ca17e-d17b-478a-bb3c-83ca450e073b": {
-    "attempts": 2,
-    "correct": 2,
-    "lastSeen": "2026-02-21"
-  },
-  "ace96f26-07c4-4efe-8268-6bd9f8854de1": {
+  "9d4f73ec-a3de-43aa-b0c7-c01ceb1ab93b": {
     "attempts": 1,
     "correct": 0,
-    "lastSeen": "2026-02-21"
-  },
-  "ee073eae-2dce-4901-b811-0f85747170fa": {
-    "attempts": 1,
-    "correct": 1,
-    "lastSeen": "2026-02-21"
-  },
-  "a6f1b051-417a-4a95-b357-f8b94b8b1f45": {
-    "attempts": 1,
-    "correct": 1,
-    "lastSeen": "2026-02-21"
-  },
-  "34259d01-10da-4d63-a290-c9ce4d10d705": {
-    "attempts": 1,
-    "correct": 0,
-    "lastSeen": "2026-02-21"
-  },
-  "2678e919-8bb7-4e63-9751-e8f0b8a2b92b": {
-    "attempts": 1,
-    "correct": 0,
-    "lastSeen": "2026-02-21"
+    "lastSeen": "2026-02-21",
+    "lastCorrect": false
   }
 }
